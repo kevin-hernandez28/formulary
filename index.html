@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ITSX · Actividad 01 · Formulario con Validación (PW-ISC)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --text:#e2e8f0; --muted:#94a3b8;
+      --primary:#7c3aed; --primary2:#2563eb; --accent:#22c55e; --danger:#ef4444;
+      --ring:#93c5fd; --ok:#34d399;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, #1e293b 0%, #0f172a 60%) fixed,
+        conic-gradient(from 180deg at 80% 20%, #0b132b, #0f172a, #0b132b) fixed;
+      display:grid; place-items:start center; padding:96px 1rem 2rem;
+    }
+
+    
+    .brand{
+      position:fixed; inset:0 0 auto 0; height:72px; display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(124,58,237,.22), rgba(37,99,235,.22));
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.10);
+      z-index:10;
+    }
+    .brand::after{
+      content:""; position:absolute; inset:auto 0 0 0; height:2px;
+      background:linear-gradient(90deg,#60a5fa,transparent,#a78bfa,transparent,#60a5fa);
+      opacity:.7;
+    }
+    .brand__badge{
+      font-weight:900; letter-spacing:.18em; text-transform:uppercase;
+      font-size:clamp(1.25rem,2.6vw,2.1rem);
+      background:linear-gradient(90deg,#93c5fd 0%,#c084fc 40%,#60a5fa 80%,#93c5fd 100%);
+      background-size:200% 100%;
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 2px 10px rgba(99,102,241,.35));
+      animation:shine 4.5s linear infinite;
+      padding:0 .25rem;
+    }
+    @keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+    
+    .card{
+      width:min(760px,100%); border-radius:18px; overflow:hidden; margin:auto;
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); backdrop-filter:blur(8px);
+      box-shadow:0 10px 35px rgba(0,0,0,.35);
+    }
+    .header{
+      padding:1.6rem 1.4rem 1rem;
+      background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(37,99,235,.18));
+    }
+    h1{margin:.1rem 0 .5rem; font-size:clamp(1.2rem,2.3vw,1.8rem)}
+    .desc{margin:0; color:var(--muted)}
+    form{padding:1.25rem 1.4rem 1.6rem}
+    .grid{display:grid; gap:1rem}
+    @media (min-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+    .field{display:grid; gap:.45rem}
+    label{font-weight:700; color:#dbeafe}
+    .input{
+      width:100%; padding:.85rem .95rem; border-radius:12px; outline:0;
+      border:1px solid rgba(148,163,184,.35); color:var(--text);
+      background:rgba(2,6,23,.6);
+      transition:border-color .2s, box-shadow .2s, background .2s;
+    }
+    .input:focus{
+      border-color:var(--ring);
+      box-shadow:0 0 0 4px rgba(147,197,253,.22);
+      background:rgba(2,6,23,.8);
+    }
+    .input.valid{border-color:var(--ok)}
+    .input.input-error{border-color:var(--danger); background:rgba(63,7,11,.35)}
+    .hint{font-size:.86rem; color:var(--muted)}
+    .error-msg{min-height:1.1rem; font-size:.9rem; color:#fecaca}
+    .actions{
+      display:flex; gap:.9rem; align-items:center; flex-wrap:wrap; margin-top:.25rem;
+      justify-content:center; /* botón centrado */
+    }
+    .btn{
+      border:0; cursor:pointer; font-weight:800; color:#fff;
+      padding:.9rem 1.15rem; border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      box-shadow:0 10px 16px rgba(37,99,235,.25);
+      display:inline-flex; align-items:center; gap:.55rem;
+      transition:filter .2s, transform .06s;
+    }
+    .btn:hover{filter:brightness(1.06)}
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.65; cursor:not-allowed}
+    .sr-only{position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden}
+
+   
+    .modal{position:fixed; inset:0; display:none; place-items:center; padding:1rem;
+      background:rgba(2,6,23,.65); backdrop-filter:blur(6px); z-index:20}
+    .modal.visible{display:grid}
+    .modal-card{
+      width:min(560px,96vw);
+      background:rgba(6,12,35,.94);
+      border:1px solid rgba(52,211,153,.3);
+      border-radius:18px; padding:1.2rem 1.2rem 1rem;
+      box-shadow:0 20px 40px rgba(0,0,0,.45); animation:pop .18s ease-out
+    }
+    @keyframes pop{from{transform:scale(.96); opacity:0} to{transform:scale(1); opacity:1}}
+    .ok-head{display:flex; align-items:center; gap:.8rem; margin-bottom:.2rem}
+    .ok-icon{
+      width:44px; height:44px; border-radius:999px; flex:0 0 44px;
+      background:radial-gradient(120% 120% at 20% 20%, #10b981, #059669);
+      display:grid; place-items:center; box-shadow:0 8px 18px rgba(16,185,129,.45)
+    }
+    .ok-title{margin:0; font-size:1.22rem}
+    .ok-welcome{margin:.35rem 0 .9rem; font-size:1.05rem; font-weight:800; color:#e2e8f0}
+    .ok-cta{display:flex; gap:.75rem; flex-wrap:wrap}
+    .ok-btn{
+      background:transparent; border:1px solid rgba(148,163,184,.4); color:#e2e8f0;
+      border-radius:10px; padding:.65rem .9rem; cursor:pointer; font-weight:700
+    }
+    .ok-btn.primary{
+      background:linear-gradient(135deg,#10b981,#22c55e); border-color:transparent; color:#06281a
+    }
+
+    
+    #confetti{position:fixed; inset:0; pointer-events:none; display:none; z-index:15}
+    #confetti.visible{display:block}
+  </style>
+</head>
+<body>
+  <header class="brand" aria-label="Instituto Tecnológico Superior de Xalapa">
+    <span class="brand__badge">ITSX</span>
+  </header>
+  <canvas id="confetti"></canvas>
+
+  <section class="card" aria-labelledby="titulo">
+    <div class="header">
+      <h1 id="titulo">Formulario de registro</h1>
+      <p class="desc">Actividad 01 – Validación del lado del cliente con JavaScript (PW-ISC).</p>
+    </div>
+
+    <form id="formRegistro" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input class="input" id="nombre" name="nombre" type="text" autocomplete="name"
+                 required aria-invalid="false" aria-describedby="err-nombre" />
+          <div id="err-nombre" class="error-msg" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input class="input" id="correo" name="correo" type="email" autocomplete="email"
+                 required aria-invalid="false" aria-describedby="err-correo" />
+          <div class="hint">Ej.: nombre@dominio.com</div>
+          <div id="err-correo" class="error-msg" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input class="input" id="password" name="password" type="password" required minlength="8"
+                 aria-invalid="false" aria-describedby="err-password" />
+          <div class="hint">Mínimo 8 caracteres, con al menos una letra y un número.</div>
+          <div id="err-password" class="error-msg" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <div class="field">
+          <label for="password2">Confirmación de contraseña</label>
+          <input class="input" id="password2" name="password2" type="password" required
+                 aria-invalid="false" aria-describedby="err-password2" />
+          <div id="err-password2" class="error-msg" role="alert" aria-live="assertive"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="btnSubmit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l9 4.5L12 12 3 7.5 12 3Zm0 9l9-4.5V15L12 20.5 3 15V7.5L12 12Z" fill="currentColor" opacity=".9"/>
+          </svg>
+          Crear cuenta
+        </button>
+        <span class="sr-only" aria-live="polite" id="liveRegion"></span>
+      </div>
+    </form>
+  </section>
+
+ 
+  <div class="modal" id="modalOK" role="dialog" aria-modal="true" aria-labelledby="ok-title" aria-describedby="ok-desc">
+    <div class="modal-card">
+      <div class="ok-head">
+        <div class="ok-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#04291a">
+            <circle cx="12" cy="12" r="10" fill="white" opacity=".95"></circle>
+            <path d="M8.5 12.5l2.2 2.2 4.8-5.4" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="ok-title" id="ok-title">¡Registro validado correctamente!</h2>
+      </div>
+      <div class="ok-welcome" id="ok-desc">¡Bienvenido(a), <span id="ok-nombre"></span>!</div>
+      <div class="ok-cta">
+        <button class="ok-btn primary" id="ok-aceptar">Aceptar</button>
+        <button class="ok-btn" id="ok-volver">Volver al formulario</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+   
+    const form = document.getElementById('formRegistro');
+    const nombre = document.getElementById('nombre');
+    const correo = document.getElementById('correo');
+    const password = document.getElementById('password');
+    const password2 = document.getElementById('password2');
+    const liveRegion = document.getElementById('liveRegion');
+
+    const modal = document.getElementById('modalOK');
+    const okNombre = document.getElementById('ok-nombre');
+    const okAceptar = document.getElementById('ok-aceptar');
+    const okVolver = document.getElementById('ok-volver');
+
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+
+    // --- A11y helpers
+    function setError(input, message) {
+      const err = document.getElementById('err-' + input.id);
+      if (err) err.textContent = message || '';
+      input.classList.toggle('input-error', Boolean(message));
+      input.classList.toggle('valid', !message && input.value.trim().length > 0);
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      if (message) liveRegion.textContent = message;
+    }
+    const clearError = (input) => setError(input, '');
+
+   
+    const esCorreoValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    const tieneFuerzaContrasena = (v) => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+
+    
+    function validateNombre() {
+      const v = nombre.value.trim();
+      if (!v) { setError(nombre, 'El nombre no puede estar vacío.'); return false; }
+      clearError(nombre); return true;
+    }
+    function validateCorreo() {
+      const v = correo.value.trim();
+      if (!v) { setError(correo, 'El correo no puede estar vacío.'); return false; }
+      if (!esCorreoValido(v)) { setError(correo, 'Escribe un correo válido (ej. nombre@dominio.com).'); return false; }
+      clearError(correo); return true;
+    }
+    function validatePassword() {
+      const v = password.value;
+      if (!v) { setError(password, 'La contraseña no puede estar vacía.'); return false; }
+      if (!tieneFuerzaContrasena(v)) {
+        setError(password, 'Debe tener mínimo 8 caracteres e incluir al menos una letra y un número.');
+        return false;
+      }
+      clearError(password); return true;
+    }
+    function validatePassword2() {
+      const v = password2.value;
+      if (!v) { setError(password2, 'Confirma tu contraseña.'); return false; }
+      if (v !== password.value) { setError(password2, 'La confirmación no coincide con la contraseña.'); return false; }
+      clearError(password2); return true;
+    }
+
+   
+    nombre.addEventListener('input', validateNombre);
+    correo.addEventListener('input', validateCorreo);
+    password.addEventListener('input', validatePassword);
+    password2.addEventListener('input', validatePassword2);
+
+    
+    form.addEventListener('submit', (e) => {
+      const okN = validateNombre();
+      const okC = validateCorreo();
+      const okP = validatePassword();
+      const okP2 = validatePassword2();
+      const isValid = okN && okC && okP && okP2;
+
+      if (!isValid) {
+        e.preventDefault();
+        const primerInvalido = [nombre, correo, password, password2]
+          .find(el => el.getAttribute('aria-invalid') === 'true');
+        if (primerInvalido) primerInvalido.focus();
+        return;
+      }
+
+      
+      e.preventDefault();
+      okNombre.textContent = nombre.value.trim(); 
+      abrirModalExito();
+    });
+
+    
+    function abrirModalExito() {
+      lanzarConfeti(1000);
+      modal.classList.add('visible');
+      setTimeout(() => okAceptar.focus(), 50);
+
+      modal.addEventListener('click', (ev) => { if (ev.target === modal) cerrarModalExito(); }, { once:true });
+      const onEsc = (ev) => { if (ev.key === 'Escape') cerrarModalExito(); };
+      document.addEventListener('keydown', onEsc, { once:true });
+
+      okAceptar.onclick = cerrarModalExito;
+      okVolver.onclick = cerrarModalExito;
+    }
+    function cerrarModalExito() {
+      modal.classList.remove('visible');
+      pararConfeti();
+    }
+
+   
+    let confettiId = null;
+    let particles = [];
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function lanzarConfeti(duracionMs = 1200) {
+      resizeCanvas();
+      confettiCanvas.classList.add('visible');
+
+      const colores = ['#22c55e','#10b981','#2dd4bf','#60a5fa','#7c3aed','#f59e0b','#ef4444','#eab308'];
+      const cantidad = Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 18000));
+
+      particles = Array.from({length:cantidad}, () => ({
+        x: Math.random()*confettiCanvas.width,
+        y: -10 - Math.random()*confettiCanvas.height/3,
+        r: 4 + Math.random()*4,
+        c: colores[Math.floor(Math.random()*colores.length)],
+        vx: -2 + Math.random()*4,
+        vy: 3 + Math.random()*3,
+        a: Math.random()*Math.PI*2,
+        va: .05 + Math.random()*.12
+      }));
+
+      const start = performance.now();
+      function frame(t) {
+        const elapsed = t - start;
+        ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.a += p.va;
+          const wobble = Math.sin(p.a) * 3;
+
+          ctx.save();
+          ctx.fillStyle = p.c;
+          ctx.translate(p.x + wobble, p.y);
+          ctx.rotate(p.a/3);
+          ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r);
+          ctx.restore();
+
+          if (p.y > confettiCanvas.height + 12) {
+            p.y = -12; p.x = Math.random()*confettiCanvas.width;
+          }
+        });
+
+        if (elapsed < duracionMs) {
+          confettiId = requestAnimationFrame(frame);
+        } else {
+          pararConfeti();
+        }
+      }
+      confettiId = requestAnimationFrame(frame);
+    }
+    function pararConfeti() {
+      if (confettiId) cancelAnimationFrame(confettiId);
+      confettiId = null;
+      ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+      confettiCanvas.classList.remove('visible');
+    }
+  })();
+  </script>
+</body>
+</html>
